@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b7b7b7">
+  <title>GeoGebra Rechner – Schulprojekt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="statusbar">
+      <div class="status-left"><span id="clock">17:25</span><span>Montag 14. Dez.</span><strong>GeoGebra</strong></div>
+      <div class="status-right"><span class="wifi">◔</span><span class="battery"><i></i> 26%</span></div>
+    </div>
+
+    <main class="workspace">
+      <nav class="rail" aria-label="Ansichten">
+        <button class="rail-menu icon-button" id="openMenu" aria-label="Menü öffnen"><span class="hamburger"></span></button>
+        <button class="rail-item active" data-view="Algebra">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M8 6h8M8 10h2m4 0h2M8 14h2m4 0h2M8 18h2m4 0h2"/></svg><span>Algebra</span>
+        </button>
+        <button class="rail-item" data-view="Tabelle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 9v12m6-12v12"/></svg><span>Tabelle</span>
+        </button>
+        <button class="rail-item" data-view="Tabellenkalkulation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></svg><span>Tabellenkalkul<br>ation</span>
+        </button>
+      </nav>
+
+      <section class="algebra-panel">
+        <div class="input-row">
+          <button class="plus-button" aria-label="Eingabe hinzufügen">+</button>
+          <div class="input-wrap"><input id="expression" type="text" placeholder="Eingabe..." autocomplete="off"><div class="input-line"></div></div>
+        </div>
+        <div class="empty-state" id="emptyState"></div>
+        <div class="brand"><span class="geo-mark">⬡</span><span>GeoGebra Rechner Suite</span></div>
+      </section>
+
+      <section class="graph-area" aria-label="Koordinatensystem">
+        <button class="settings-button icon-button" id="settingsButton" aria-label="Einstellungen öffnen">
+          <svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 3.1a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-3.1a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4z"/><circle cx="13" cy="12" r="3"/></svg>
+        </button>
+        <svg class="graph" id="graph" role="img" aria-label="Leeres Koordinatensystem"></svg>
+        <div class="corner-handle"></div>
+      </section>
+    </main>
+
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" aria-label="Hauptmenü" aria-hidden="true">
+      <div class="drawer-title">GeoGebra Rechner Suite</div>
+      <div class="drawer-rule"></div>
+      <button class="drawer-item" data-action="clear"><span class="drawer-icon">×</span><span>Alles löschen</span></button>
+      <button class="drawer-item" data-action="open"><span class="drawer-icon search-icon">⌕</span><span>Öffnen</span></button>
+      <button class="drawer-item" data-action="share"><span class="drawer-icon">⇧</span><span>Teilen</span></button>
+      <button class="drawer-item" data-action="export"><span class="drawer-icon image-icon">▧</span><span>Bild exportieren</span></button>
+      <button class="drawer-item" data-action="exam"><span class="drawer-icon">⌛</span><span>Prüfungsmodus</span></button>
+      <div class="drawer-separator"></div>
+      <button class="drawer-item" data-action="switch"><span class="drawer-icon">⬡</span><span>Rechner wechseln</span></button>
+      <button class="drawer-item" data-action="settings"><span class="drawer-icon">⚙</span><span>Einstellungen</span></button>
+      <button class="drawer-item" data-action="help"><span class="drawer-icon">?</span><span>Hilfe &amp; Feedback</span></button>
+    </aside>
+
+    <div class="dialog-backdrop" id="dialogBackdrop">
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <h2 id="dialogTitle">Einstellungen</h2>
+        <p id="dialogText">Darstellungsoptionen</p>
+        <div class="dialog-actions"><button id="dialogClose">Schließen</button></div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
