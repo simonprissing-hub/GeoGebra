@@ -10,10 +10,14 @@
 <title>GeoGebra</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;
+:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--exam-bar-height:max(16px,env(safe-area-inset-top,0px));
 font-family:Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
+/* Im Prüfungsmodus liegt unter dem iOS-Statusbereich eine durchgehend deckende Gruenflaeche.
+   Dadurch scheint kein weisser/unscharfer Seitenhintergrund durch die transparente Systemleiste. */
+html.exam,html.exam body{background-color:var(--exam-green)!important}
+body.exam #app{background-color:var(--exam-green)}
 svg{fill:currentColor;display:block}
 #app{display:flex;height:100%;width:100%;position:relative}
 #rail{width:73px;flex:none;background:var(--rail);padding-top:calc(env(safe-area-inset-top,0px) + 21px);z-index:3;box-shadow:3px 0 10px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center}
@@ -41,7 +45,7 @@ body.menu #drawer{transform:none}
 #drawer li.i svg{color:var(--gray)}
 #drawer li.d{height:1px;background:var(--line);margin:8px 0 8px 57px}
 #drawer li.i{cursor:pointer}
-#exambar{display:none;position:absolute;left:73px;right:0;top:0;height:16px;background:#008475;color:rgba(255,255,255,.94);z-index:5;align-items:center;padding:0 12px;font-size:10px;line-height:16px;letter-spacing:.1px}
+#exambar{display:none;position:absolute;left:73px;right:0;top:0;height:var(--exam-bar-height);background:var(--exam-green);background-image:none;color:rgba(255,255,255,.94);z-index:5;align-items:center;padding:0 12px;font-size:10px;line-height:1;letter-spacing:.1px;opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none}
 #exambar .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums}
 #exambar .exam-right{margin-left:auto;display:flex;align-items:center;gap:5px}
 #exambar .battery{width:15px;height:8px;border:1px solid rgba(255,255,255,.9);border-radius:2px;position:relative;display:inline-block}
@@ -52,7 +56,7 @@ body.exam #rail{background:#008475;box-shadow:none}
 body.exam #burger{color:#fff}
 body.exam .tab{color:rgba(255,255,255,.82)}
 body.exam .tab.on{color:#fff}
-body.exam #panel,body.exam #stage{height:calc(100% - 16px);margin-top:16px}
+body.exam #panel,body.exam #stage{height:calc(100% - var(--exam-bar-height));margin-top:var(--exam-bar-height)}
 body.exam #exambar{display:flex}
 body.exam #normal-menu{display:none}
 body.exam #exam-menu{display:block}
@@ -177,7 +181,7 @@ cv.addEventListener('wheel',function(e){e.preventDefault();zoom(Math.exp(-e.delt
 window.addEventListener('resize',size);
 if(window.ResizeObserver)new ResizeObserver(size).observe(cv);
 size();
-var b=document.body;
+var b=document.body,root=document.documentElement;
 var examStartedAt=0,examTimer=null;
 function updateExamClock(){
   if(!examStartedAt)return;
@@ -188,6 +192,7 @@ function updateExamClock(){
 }
 function startExam(){
   examStartedAt=Date.now();
+  root.classList.add('exam');
   b.classList.add('exam');
   b.classList.remove('menu');
   updateExamClock();
@@ -196,6 +201,7 @@ function startExam(){
 }
 function endExam(){
   b.classList.remove('exam','menu');
+  root.classList.remove('exam');
   examStartedAt=0;
   if(examTimer){clearInterval(examTimer);examTimer=null;}
   document.getElementById('exam-clock').textContent='00:00';
