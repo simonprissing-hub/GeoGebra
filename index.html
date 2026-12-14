@@ -1,83 +1,160 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <title>GeoGebra Rechner – Schulprojekt</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GeoGebra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GeoGebra</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;
+font-family:Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
+svg{fill:currentColor;display:block}
+#app{display:flex;height:100%;width:100%;position:relative}
+#rail{width:73px;flex:none;background:var(--rail);padding-top:calc(env(safe-area-inset-top,0px) + 21px);z-index:3;box-shadow:3px 0 10px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center}
+.tab{width:73px;border:0;background:none;display:flex;flex-direction:column;align-items:center;color:var(--gray);padding-bottom:26px;font:inherit;font-size:11.5px;line-height:14px;text-align:center;overflow-wrap:anywhere}
+.tab.on{color:var(--purple)}
+#burger{border:0;background:none;color:var(--gray);width:44px;height:44px;display:grid;place-items:center;margin-bottom:20px}
+#panel{width:325px;flex:none;background:#fff;position:relative;z-index:2;box-shadow:2px 0 8px rgba(0,0,0,.08);padding-top:calc(env(safe-area-inset-top,0px) + 5px)}
+#row{display:flex;align-items:center;height:52px;padding-left:18px;color:var(--gray)}
+#row input{border:0;border-bottom:1px solid var(--line);outline:0;height:52px;width:240px;margin-left:19px;font:inherit;font-size:16px;color:var(--ink);background:none}
+#row input::placeholder{color:#7a7a80;opacity:1}
+#foot{position:absolute;left:56px;bottom:25px;display:flex;align-items:center;gap:8px;color:#9d9da4;font-size:16px}
+#foot svg{color:#aaa6cf}
+#grip{position:absolute;right:-1px;top:50%;width:6px;height:30px;margin-top:-15px;background:#dcdcde;border-radius:3px;right:12px}
+#stage{flex:1;position:relative;min-width:0;background:#fff}
+#g{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#gear{position:absolute;right:21px;top:calc(env(safe-area-inset-top,0px) + 13px);border:0;background:none;color:#000;padding:4px}
+#bar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:rgba(0,0,0,.31);z-index:20;pointer-events:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.33);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#drawer{position:fixed;left:0;top:0;bottom:0;width:min(325px,88vw);background:#fff;z-index:11;transform:translateX(-100%);transition:transform .22s ease}
+body.menu #scrim{opacity:1;pointer-events:auto}
+body.menu #drawer{transform:none}
+#drawer h2{font-weight:400;font-size:18px;color:var(--gray);height:48px;line-height:54px;padding-left:16px;border-bottom:1px solid var(--line)}
+#drawer ul{list-style:none;padding-top:8px}
+#drawer li.i{height:48.5px;display:flex;align-items:center;padding-left:16px;font-size:16px;color:#47474c;gap:17px}
+#drawer li.i svg{color:var(--gray)}
+#drawer li.d{height:1px;background:var(--line);margin:8px 0 8px 57px}
+</style>
 </head>
 <body>
-  <div class="app" id="app">
-    <main class="workspace">
-      <nav class="rail" aria-label="Ansichten">
-        <button class="rail-menu icon-button" id="openMenu" aria-label="Menü öffnen">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg>
-        </button>
-        <button class="rail-item active" data-view="Algebra" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.1" y="2.5" width="13.8" height="19" rx="1"/><path d="M8 6.1h8M8 10.1h2m4 0h2M8 14.2h2m4 0h2M8 18.2h2m4 0h2"/></svg>
-          <span>Algebra</span>
-        </button>
-        <button class="rail-item" data-view="Tabelle">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="filled" d="M3.3 4.1A1.1 1.1 0 0 1 4.4 3h15.2a1.1 1.1 0 0 1 1.1 1.1v4.3H3.3z"/><path d="M3.3 9.4h17.4M3.3 15.1h17.4M9.1 9.4v11.2m5.8-11.2v11.2"/><rect x="3.3" y="3" width="17.4" height="18" rx="1"/></svg>
-          <span>Tabelle</span>
-        </button>
-        <button class="rail-item" data-view="Tabellenkalkulation">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3" width="17.6" height="18" rx="1"/><path d="M3.5 8.8h16.9M3.5 14.5h16.9M9 9v11.5m6-11.5v11.5"/><path class="filled" d="M4 3.8h16v4.3H4z"/></svg>
-          <span>Tabellenkalkul<br>ation</span>
-        </button>
-      </nav>
-
-      <section class="algebra-panel" aria-label="Algebra">
-        <div class="input-row">
-          <button class="plus-button" id="addInput" aria-label="Eingabe hinzufügen">+</button>
-          <div class="input-wrap">
-            <input id="expression" type="text" placeholder="Eingabe..." autocomplete="off" aria-label="Mathematische Eingabe">
-            <div class="input-line"></div>
-          </div>
-        </div>
-        <div class="algebra-content" id="algebraContent"></div>
-        <div class="brand" aria-label="GeoGebra Rechner Suite">
-          <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true">
-            <path d="M15 2.8 23.2 6.4 26.4 14.8 21.3 23 12 26.4 4.7 20.4 3 11.6z" fill="none" stroke="#b3b3c5" stroke-width="1.5"/>
-            <circle cx="15" cy="2.8" r="2.3" fill="#b3b3c5"/><circle cx="23.2" cy="6.4" r="2.3" fill="#b3b3c5"/><circle cx="26.4" cy="14.8" r="2.3" fill="#b3b3c5"/><circle cx="21.3" cy="23" r="2.3" fill="#b3b3c5"/><circle cx="12" cy="26.4" r="2.3" fill="#b3b3c5"/><circle cx="4.7" cy="20.4" r="2.3" fill="#b3b3c5"/><circle cx="3" cy="11.6" r="2.3" fill="#b3b3c5"/>
-          </svg>
-          <span>GeoGebra Rechner Suite</span>
-        </div>
-      </section>
-
-      <section class="graph-area" aria-label="Koordinatensystem">
-        <button class="settings-button icon-button" id="settingsButton" aria-label="Einstellungen öffnen">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 3.1a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-3.1a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4z"/><circle cx="13" cy="12" r="3" fill="#fff"/></svg>
-        </button>
-        <svg class="graph" id="graph" role="img" aria-label="Leeres Koordinatensystem"></svg>
-      </section>
-    </main>
-
-    <div class="scrim" id="scrim"></div>
-    <aside class="drawer" id="drawer" aria-label="Hauptmenü" aria-hidden="true">
-      <div class="drawer-title">GeoGebra Rechner Suite</div>
-      <div class="drawer-rule"></div>
-      <button class="drawer-item" data-action="clear"><span class="drawer-icon close-symbol">×</span><span>Alles löschen</span></button>
-      <button class="drawer-item" data-action="open"><span class="drawer-icon search-symbol"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg></span><span>Öffnen</span></button>
-      <button class="drawer-item" data-action="share"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg></span><span>Teilen</span></button>
-      <button class="drawer-item" data-action="export"><span class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="17" height="16" rx="1"/><path d="m4.5 17 5-5 3.5 3 2.5-2.5 4 4.5M8 8h.1"/><path d="M7 2h14v16"/></svg></span><span>Bild exportieren</span></button>
-      <button class="drawer-item" data-action="exam"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M8 2.5h8v3l-3.5 5 3.5 5v6h-8v-6l3.5-5L8 5.5z"/><path d="M8 5.5h8M8 15.5h8"/></svg></span><span>Prüfungsmodus</span></button>
-      <div class="drawer-separator"></div>
-      <button class="drawer-item" data-action="switch"><span class="drawer-icon geogebra-symbol">⬡</span><span>Rechner wechseln</span></button>
-      <button class="drawer-item" data-action="settings"><span class="drawer-icon gear-symbol">⚙</span><span>Einstellungen</span></button>
-      <button class="drawer-item" data-action="help"><span class="drawer-icon help-symbol">?</span><span>Hilfe &amp; Feedback</span></button>
-    </aside>
-
-    <div class="dialog-backdrop" id="dialogBackdrop">
-      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
-        <h2 id="dialogTitle">Einstellungen</h2>
-        <p id="dialogText">Darstellungsoptionen</p>
-        <div class="dialog-actions"><button id="dialogClose">Schließen</button></div>
-      </section>
-    </div>
-    <div class="toast" id="toast" role="status"></div>
-  </div>
-  <script src="script.js"></script>
+<div id="app">
+  <nav id="rail">
+    <button id="burger" aria-label="Menü"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <button class="tab on" data-t="a" style="margin-top:6px"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="4.5" y="2" width="15" height="20" rx="2.5"/><g fill="#fff"><rect x="7" y="4.5" width="10" height="3" rx=".6"/><rect x="7" y="9.5" width="2.4" height="2.4" rx=".4"/><rect x="10.8" y="9.5" width="2.4" height="2.4" rx=".4"/><rect x="14.6" y="9.5" width="2.4" height="2.4" rx=".4"/><rect x="7" y="13.2" width="2.4" height="2.4" rx=".4"/><rect x="10.8" y="13.2" width="2.4" height="2.4" rx=".4"/><rect x="14.6" y="13.2" width="2.4" height="2.4" rx=".4"/><rect x="7" y="16.9" width="2.4" height="2.4" rx=".4"/><rect x="10.8" y="16.9" width="2.4" height="2.4" rx=".4"/><rect x="14.6" y="16.9" width="2.4" height="2.4" rx=".4"/></g></svg>Algebra</button>
+    <button class="tab" data-t="t"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="4" rx="1"/><rect x="2" y="9.5" width="5.8" height="10.5" rx=".8"/><rect x="9.1" y="9.5" width="5.8" height="10.5" rx=".8"/><rect x="16.2" y="9.5" width="5.8" height="10.5" rx=".8"/></svg>Tabelle</button>
+    <button class="tab" data-t="s"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 9.4h19M2.5 14.6h19M9 9.4V20M15 9.4V20" stroke="#fafafa" stroke-width="1.4" fill="none"/></svg>Tabellenkalkulation</button>
+  </nav>
+  <section id="panel">
+    <div id="row"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><input type="text" placeholder="Eingabe..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div id="foot"><svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,4.5 19.6,10 16.7,19 7.3,19 4.4,10" fill="none" stroke="currentColor" stroke-width="1.3"/><g><circle cx="12" cy="4.5" r="1.9"/><circle cx="19.6" cy="10" r="1.9"/><circle cx="16.7" cy="19" r="1.9"/><circle cx="7.3" cy="19" r="1.9"/><circle cx="4.4" cy="10" r="1.9"/></g></svg>GeoGebra Rechner Suite</div>
+    <div id="grip"></div>
+  </section>
+  <main id="stage">
+    <canvas id="g"></canvas>
+    <button id="gear" aria-label="Einstellungen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+  </main>
+</div>
+<div id="bar"></div>
+<div id="scrim"></div>
+<aside id="drawer">
+  <h2>GeoGebra Rechner Suite</h2>
+  <ul>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>Alles löschen</li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Öffnen</li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/></svg>Teilen</li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>Bild exportieren</li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z"/></svg>Prüfungsmodus</li>
+    <li class="d"></li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><polygon points="12,4.5 19.6,10 16.7,19 7.3,19 4.4,10" fill="none" stroke="currentColor" stroke-width="1.5"/><g><circle cx="12" cy="4.5" r="2.2"/><circle cx="19.6" cy="10" r="2.2"/><circle cx="16.7" cy="19" r="2.2"/><circle cx="7.3" cy="19" r="2.2"/><circle cx="4.4" cy="10" r="2.2"/></g></svg>Rechner wechseln</li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Einstellungen</li>
+    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>Hilfe &amp; Feedback</li>
+  </ul>
+</aside>
+<script>
+(function(){
+var cv=document.getElementById('g'),ctx=cv.getContext('2d');
+var S=50,ox=0,oy=0,W=0,H=0,dpr=1,ready=false;
+function fmt(v){return String(parseFloat(v.toFixed(10))).replace('-','\u2212').replace('.',',')}
+function size(){
+  var r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  if(!ready){ox=W/2;oy=H/2;ready=true}
+  draw();
+}
+function grid(step,col,vert,horiz){
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();
+  var px=step*S,k,x,y;
+  for(k=Math.ceil(-ox/px);k<=Math.floor((W-ox)/px);k++){
+    if(!vert&&k%5!==0&&col==='min')continue;
+    x=Math.round(ox+k*px)+.5;ctx.moveTo(x,0);ctx.lineTo(x,H);
+  }
+  for(k=Math.ceil(-oy/px);k<=Math.floor((H-oy)/px);k++){
+    y=Math.round(oy+k*px)+.5;ctx.moveTo(0,y);ctx.lineTo(W,y);
+  }
+  ctx.stroke();
+}
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  var p=Math.pow(10,Math.floor(Math.log10(40/S))),st=p,m,k;
+  [1,2,5,10].some(function(f){st=f*p;return st*S>=40});
+  grid(st/5,'#e4e4e6',true);
+  grid(st,'#b6b6ba',true);
+  ctx.strokeStyle='#000';ctx.lineWidth=1.4;ctx.beginPath();
+  var ax=Math.min(Math.max(ox,0),W),ay=Math.min(Math.max(oy,0),H);
+  ctx.moveTo(0,Math.round(ay)+.5);ctx.lineTo(W,Math.round(ay)+.5);
+  ctx.moveTo(Math.round(ax)+.5,0);ctx.lineTo(Math.round(ax)+.5,H);ctx.stroke();
+  ctx.lineWidth=1.2;ctx.beginPath();
+  ctx.moveTo(ax-4,6);ctx.lineTo(ax,1);ctx.lineTo(ax+4,6);
+  ctx.moveTo(W-6,ay-4);ctx.lineTo(W-1,ay);ctx.lineTo(W-6,ay+4);ctx.stroke();
+  ctx.fillStyle='#222';ctx.font='13px Roboto,-apple-system,Arial,sans-serif';ctx.textBaseline='middle';
+  var px=st*S,ly=Math.min(Math.max(oy+12,12),H-10),lx=Math.min(Math.max(ox-8,26),W-6);
+  ctx.textAlign='center';
+  for(k=Math.ceil(-ox/px);k<=Math.floor((W-ox)/px);k++){
+    if(k===0)continue;ctx.fillText(fmt(k*st),ox+k*px,ly);
+  }
+  ctx.textAlign='right';
+  for(k=Math.ceil(-(H-oy)/px);k<=Math.floor(oy/px);k++){
+    if(k===0)continue;ctx.fillText(fmt(k*st),lx,oy-k*px);
+  }
+  ctx.textAlign='right';ctx.fillText('0',Math.min(Math.max(ox-8,26),W-6),ly);
+}
+function zoom(f,cx,cy){
+  var r=cv.getBoundingClientRect(),n=Math.min(Math.max(S*f,4),3000);
+  cx-=r.left;cy-=r.top;f=n/S;ox=cx-(cx-ox)*f;oy=cy-(cy-oy)*f;S=n;
+}
+var P=new Map(),d0=0;
+function pts(){return Array.from(P.values())}
+function dist(){var a=pts();return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1}
+cv.addEventListener('pointerdown',function(e){
+  cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2)d0=dist();
+});
+cv.addEventListener('pointermove',function(e){
+  if(!P.has(e.pointerId))return;
+  var o=P.get(e.pointerId);
+  if(P.size===1){ox+=e.clientX-o[0];oy+=e.clientY-o[1]}
+  P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2){var d=dist(),a=pts();zoom(d/d0,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);d0=d}
+  draw();
+});
+['pointerup','pointercancel'].forEach(function(t){cv.addEventListener(t,function(e){P.delete(e.pointerId)})});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);draw()},{passive:false});
+window.addEventListener('resize',size);
+if(window.ResizeObserver)new ResizeObserver(size).observe(cv);
+size();
+var b=document.body;
+document.getElementById('burger').onclick=function(){b.classList.add('menu')};
+document.getElementById('scrim').onclick=function(){b.classList.remove('menu')};
+Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){
+  t.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.remove('on')});t.classList.add('on')};
+});
+})();
+</script>
 </body>
 </html>
