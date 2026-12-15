@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<!-- Kein black-translucent: der obere Bereich wird durch #top-chrome deckend gezeichnet. -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GeoGebra">
 <title>GeoGebra</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--top-chrome-height:calc(44px + env(safe-area-inset-top,0px));
+:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--top-chrome-content-height:38px;--top-chrome-height:calc(var(--top-chrome-content-height) + env(safe-area-inset-top,0px));
 font-family:Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
-/* Der Statusbereich wird separat durch #top-chrome deckend gezeichnet; die App beginnt darunter. */
+/* Eigener, deckender Kopfbereich; die native iPad-Statusleiste bleibt systemgesteuert. */
 html.exam,html.exam body{background-color:var(--exam-green)!important}
 body.exam #app{background-color:var(--exam-green)}
 svg{fill:currentColor;display:block}
@@ -33,7 +32,6 @@ svg{fill:currentColor;display:block}
 #stage{flex:1;position:relative;min-width:0;background:#fff}
 #g{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #gear{position:absolute;right:21px;top:13px;border:0;background:none;color:#000;padding:4px}
-#bar{display:none}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.33);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 #drawer{position:fixed;left:0;top:0;bottom:0;width:min(325px,88vw);background:#fff;z-index:11;transform:translateX(-100%);transition:transform .22s ease}
 body.menu #scrim{opacity:1;pointer-events:auto}
@@ -44,24 +42,24 @@ body.menu #drawer{transform:none}
 #drawer li.i svg{color:var(--gray)}
 #drawer li.d{height:1px;background:var(--line);margin:8px 0 8px 57px}
 #drawer li.i{cursor:pointer}
-/* Full-width opaque edge: WebKit samples this fixed element to paint the iOS top safe area. */
+/* Vollflächiger, deckender Kopfbereich für eine klare Kante. */
 #top-chrome{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--top-chrome-height);min-height:var(--top-chrome-height);padding-top:env(safe-area-inset-top,0px);background-color:#b5b5b5;color:#fff;pointer-events:none;display:flex;align-items:stretch}
-#top-chrome-inner{display:none;position:relative;width:100%;height:44px;flex:none;align-items:center;padding:0 14px;font-size:10px;line-height:1;letter-spacing:.1px;color:rgba(255,255,255,.96)}
-#top-chrome .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums}
-#top-chrome .exam-right{margin-left:auto;display:flex;align-items:center;gap:5px}
-#top-chrome .battery{width:15px;height:8px;border:1px solid rgba(255,255,255,.9);border-radius:2px;position:relative;display:inline-block}
-#top-chrome .battery:before{content:"";position:absolute;right:-3px;top:2px;width:2px;height:3px;background:rgba(255,255,255,.9);border-radius:0 1px 1px 0}
-#top-chrome .battery:after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:55%;background:rgba(255,255,255,.92);border-radius:1px}
+#top-chrome-inner{display:none;position:relative;width:100%;height:var(--top-chrome-content-height);flex:none;align-items:center;padding:0 16px;font-size:13px;font-weight:500;line-height:1;letter-spacing:.1px;color:#fff;white-space:nowrap}
+#top-chrome .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#top-chrome .exam-right{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500}
+#top-chrome .battery{width:20px;height:11px;border:1.4px solid rgba(255,255,255,.95);border-radius:2.5px;position:relative;display:inline-block;flex:none}
+#top-chrome .battery:before{content:"";position:absolute;right:-4px;top:2.5px;width:2.5px;height:4px;background:rgba(255,255,255,.95);border-radius:0 1px 1px 0}
+#top-chrome .battery:after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:55%;background:rgba(255,255,255,.96);border-radius:1px}
 #exam-menu{display:none}
-body.exam #rail{background:#008475;box-shadow:none}
+body.exam #rail{background:var(--exam-green);box-shadow:none}
 body.exam #burger{color:#fff}
-body.exam .tab{color:rgba(255,255,255,.82)}
+body.exam .tab{color:rgba(255,255,255,.88)}
 body.exam .tab.on{color:#fff}
 body.exam #top-chrome{background-color:var(--exam-green)}
 body.exam #top-chrome-inner{display:flex}
 body.exam #normal-menu{display:none}
 body.exam #exam-menu{display:block}
-body.exam:after{content:"";position:fixed;inset:0;border:2px solid #008475;border-radius:10px;pointer-events:none;z-index:30}
+body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-green);border-radius:10px;pointer-events:none;z-index:30}
 </style>
 </head>
 <body>
@@ -123,11 +121,10 @@ function size(){
   if(!ready){ox=W/2;oy=H/2;ready=true}
   draw();
 }
-function grid(step,col,vert,horiz){
-  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();
+function grid(step,color){
+  ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();
   var px=step*S,k,x,y;
   for(k=Math.ceil(-ox/px);k<=Math.floor((W-ox)/px);k++){
-    if(!vert&&k%5!==0&&col==='min')continue;
     x=Math.round(ox+k*px)+.5;ctx.moveTo(x,0);ctx.lineTo(x,H);
   }
   for(k=Math.ceil(-oy/px);k<=Math.floor((H-oy)/px);k++){
@@ -137,10 +134,10 @@ function grid(step,col,vert,horiz){
 }
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  var p=Math.pow(10,Math.floor(Math.log10(40/S))),st=p,m,k;
+  var p=Math.pow(10,Math.floor(Math.log10(40/S))),st=p,k;
   [1,2,5,10].some(function(f){st=f*p;return st*S>=40});
-  grid(st/5,'#e4e4e6',true);
-  grid(st,'#b6b6ba',true);
+  grid(st/5,'#e4e4e6');
+  grid(st,'#b6b6ba');
   ctx.strokeStyle='#000';ctx.lineWidth=1.4;ctx.beginPath();
   var ax=Math.min(Math.max(ox,0),W),ay=Math.min(Math.max(oy,0),H);
   ctx.moveTo(0,Math.round(ay)+.5);ctx.lineTo(W,Math.round(ay)+.5);
@@ -164,6 +161,12 @@ function zoom(f,cx,cy){
   var r=cv.getBoundingClientRect(),n=Math.min(Math.max(S*f,4),3000);
   cx-=r.left;cy-=r.top;f=n/S;ox=cx-(cx-ox)*f;oy=cy-(cy-oy)*f;S=n;
 }
+var drawPending=false;
+function scheduleDraw(){
+  if(drawPending)return;
+  drawPending=true;
+  requestAnimationFrame(function(){drawPending=false;draw();});
+}
 var P=new Map(),d0=0;
 function pts(){return Array.from(P.values())}
 function dist(){var a=pts();return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1}
@@ -177,12 +180,16 @@ cv.addEventListener('pointermove',function(e){
   if(P.size===1){ox+=e.clientX-o[0];oy+=e.clientY-o[1]}
   P.set(e.pointerId,[e.clientX,e.clientY]);
   if(P.size===2){var d=dist(),a=pts();zoom(d/d0,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);d0=d}
-  draw();
+  scheduleDraw();
 });
 ['pointerup','pointercancel'].forEach(function(t){cv.addEventListener(t,function(e){P.delete(e.pointerId)})});
-cv.addEventListener('wheel',function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);draw()},{passive:false});
-window.addEventListener('resize',size);
-if(window.ResizeObserver)new ResizeObserver(size).observe(cv);
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);scheduleDraw()},{passive:false});
+if(window.ResizeObserver){
+  var canvasResizeObserver=new ResizeObserver(size);
+  canvasResizeObserver.observe(cv);
+}else{
+  window.addEventListener('resize',size);
+}
 size();
 var b=document.body,root=document.documentElement;
 var examStartedAt=0,examTimer=null;
