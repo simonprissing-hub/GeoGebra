@@ -4,27 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Kein black-translucent: der obere Bereich wird durch #top-chrome deckend gezeichnet. -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GeoGebra">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>GeoGebra</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--exam-bar-height:max(16px,env(safe-area-inset-top,0px));
+:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--top-chrome-height:calc(44px + env(safe-area-inset-top,0px));
 font-family:Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
-/* Im Prüfungsmodus liegt unter dem iOS-Statusbereich eine durchgehend deckende Gruenflaeche.
-   Dadurch scheint kein weisser/unscharfer Seitenhintergrund durch die transparente Systemleiste. */
+/* Der Statusbereich wird separat durch #top-chrome deckend gezeichnet; die App beginnt darunter. */
 html.exam,html.exam body{background-color:var(--exam-green)!important}
 body.exam #app{background-color:var(--exam-green)}
 svg{fill:currentColor;display:block}
-#app{display:flex;height:100%;width:100%;position:relative}
-#rail{width:73px;flex:none;background:var(--rail);padding-top:calc(env(safe-area-inset-top,0px) + 21px);z-index:3;box-shadow:3px 0 10px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center}
+#app{display:flex;height:calc(100% - var(--top-chrome-height));width:100%;position:relative;margin-top:var(--top-chrome-height)}
+#rail{width:73px;flex:none;background:var(--rail);padding-top:21px;z-index:3;box-shadow:3px 0 10px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center}
 .tab{width:73px;border:0;background:none;display:flex;flex-direction:column;align-items:center;color:var(--gray);padding-bottom:26px;font:inherit;font-size:11.5px;line-height:14px;text-align:center;overflow-wrap:anywhere}
 .tab.on{color:var(--purple)}
 #burger{border:0;background:none;color:var(--gray);width:44px;height:44px;display:grid;place-items:center;margin-bottom:20px}
-#panel{width:325px;flex:none;background:#fff;position:relative;z-index:2;box-shadow:2px 0 8px rgba(0,0,0,.08);padding-top:calc(env(safe-area-inset-top,0px) + 5px)}
+#panel{width:325px;flex:none;background:#fff;position:relative;z-index:2;box-shadow:2px 0 8px rgba(0,0,0,.08);padding-top:5px}
 #row{display:flex;align-items:center;height:52px;padding-left:18px;color:var(--gray)}
 #row input{border:0;border-bottom:1px solid var(--line);outline:0;height:52px;width:240px;margin-left:19px;font:inherit;font-size:16px;color:var(--ink);background:none}
 #row input::placeholder{color:#7a7a80;opacity:1}
@@ -33,7 +32,7 @@ svg{fill:currentColor;display:block}
 #grip{position:absolute;right:-1px;top:50%;width:6px;height:30px;margin-top:-15px;background:#dcdcde;border-radius:3px;right:12px}
 #stage{flex:1;position:relative;min-width:0;background:#fff}
 #g{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#gear{position:absolute;right:21px;top:calc(env(safe-area-inset-top,0px) + 13px);border:0;background:none;color:#000;padding:4px}
+#gear{position:absolute;right:21px;top:13px;border:0;background:none;color:#000;padding:4px}
 #bar{display:none}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.33);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 #drawer{position:fixed;left:0;top:0;bottom:0;width:min(325px,88vw);background:#fff;z-index:11;transform:translateX(-100%);transition:transform .22s ease}
@@ -45,25 +44,34 @@ body.menu #drawer{transform:none}
 #drawer li.i svg{color:var(--gray)}
 #drawer li.d{height:1px;background:var(--line);margin:8px 0 8px 57px}
 #drawer li.i{cursor:pointer}
-#exambar{display:none;position:absolute;left:73px;right:0;top:0;height:var(--exam-bar-height);background:var(--exam-green);background-image:none;color:rgba(255,255,255,.94);z-index:5;align-items:center;padding:0 12px;font-size:10px;line-height:1;letter-spacing:.1px;opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none}
-#exambar .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums}
-#exambar .exam-right{margin-left:auto;display:flex;align-items:center;gap:5px}
-#exambar .battery{width:15px;height:8px;border:1px solid rgba(255,255,255,.9);border-radius:2px;position:relative;display:inline-block}
-#exambar .battery:before{content:"";position:absolute;right:-3px;top:2px;width:2px;height:3px;background:rgba(255,255,255,.9);border-radius:0 1px 1px 0}
-#exambar .battery:after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:55%;background:rgba(255,255,255,.92);border-radius:1px}
+/* Full-width opaque edge: WebKit samples this fixed element to paint the iOS top safe area. */
+#top-chrome{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--top-chrome-height);min-height:var(--top-chrome-height);padding-top:env(safe-area-inset-top,0px);background-color:#b5b5b5;color:#fff;pointer-events:none;display:flex;align-items:stretch}
+#top-chrome-inner{display:none;position:relative;width:100%;height:44px;flex:none;align-items:center;padding:0 14px;font-size:10px;line-height:1;letter-spacing:.1px;color:rgba(255,255,255,.96)}
+#top-chrome .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+#top-chrome .exam-right{margin-left:auto;display:flex;align-items:center;gap:5px}
+#top-chrome .battery{width:15px;height:8px;border:1px solid rgba(255,255,255,.9);border-radius:2px;position:relative;display:inline-block}
+#top-chrome .battery:before{content:"";position:absolute;right:-3px;top:2px;width:2px;height:3px;background:rgba(255,255,255,.9);border-radius:0 1px 1px 0}
+#top-chrome .battery:after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:55%;background:rgba(255,255,255,.92);border-radius:1px}
 #exam-menu{display:none}
 body.exam #rail{background:#008475;box-shadow:none}
 body.exam #burger{color:#fff}
 body.exam .tab{color:rgba(255,255,255,.82)}
 body.exam .tab.on{color:#fff}
-body.exam #panel,body.exam #stage{height:calc(100% - var(--exam-bar-height));margin-top:var(--exam-bar-height)}
-body.exam #exambar{display:flex}
+body.exam #top-chrome{background-color:var(--exam-green)}
+body.exam #top-chrome-inner{display:flex}
 body.exam #normal-menu{display:none}
 body.exam #exam-menu{display:block}
-body.exam #app:after{content:"";position:absolute;inset:0;border:2px solid #008475;border-radius:10px;pointer-events:none;z-index:8}
+body.exam:after{content:"";position:fixed;inset:0;border:2px solid #008475;border-radius:10px;pointer-events:none;z-index:30}
 </style>
 </head>
 <body>
+<header id="top-chrome" aria-label="Statusbereich">
+  <div id="top-chrome-inner">
+    <span>Rechner Suite</span>
+    <span class="exam-center" id="exam-clock">00:00</span>
+    <span class="exam-right"><span>55 %</span><span class="battery" aria-hidden="true"></span></span>
+  </div>
+</header>
 <div id="app">
   <nav id="rail">
     <button id="burger" aria-label="Menü"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
@@ -80,11 +88,6 @@ body.exam #app:after{content:"";position:absolute;inset:0;border:2px solid #0084
     <canvas id="g"></canvas>
     <button id="gear" aria-label="Einstellungen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
   </main>
-  <div id="exambar" aria-label="Prüfungsstatus">
-    <span>Rechner Suite</span>
-    <span class="exam-center" id="exam-clock">00:00</span>
-    <span class="exam-right"><span>55 %</span><span class="battery" aria-hidden="true"></span></span>
-  </div>
 </div>
 <div id="scrim"></div>
 <aside id="drawer">
