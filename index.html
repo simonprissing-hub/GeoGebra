@@ -9,7 +9,7 @@
 <title>GeoGebra</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--top-chrome-content-height:30px;--top-chrome-height:calc(var(--top-chrome-content-height) + env(safe-area-inset-top,0px));
+:root{--purple:#6557d2;--ink:#3b3b40;--gray:#666;--line:#e2e2e4;--bg:#fff;--rail:#fafafa;--exam-green:#008475;--top-chrome-content-height:26px;--top-chrome-height:calc(var(--top-chrome-content-height) + env(safe-area-inset-top,0px));
 font-family:Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
@@ -45,8 +45,8 @@ body.menu #drawer{transform:none}
 /* Vollflächiger, deckender Kopfbereich für eine klare Kante. */
 #top-chrome{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--top-chrome-height);min-height:var(--top-chrome-height);padding-top:env(safe-area-inset-top,0px);background-color:#b5b5b5;color:#fff;pointer-events:none;display:flex;align-items:stretch}
 #top-chrome-inner{display:none;position:relative;width:100%;height:var(--top-chrome-content-height);flex:none;align-items:center;padding:0 16px;font-size:13px;font-weight:500;line-height:1;letter-spacing:.1px;color:#fff;white-space:nowrap}
-#top-chrome .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-#top-chrome .exam-right{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500}
+#top-chrome .exam-center{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+#top-chrome .exam-right{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500}
 #top-chrome .battery{width:20px;height:11px;border:1.4px solid rgba(255,255,255,.95);border-radius:2.5px;position:relative;display:inline-block;flex:none}
 #top-chrome .battery:before{content:"";position:absolute;right:-4px;top:2.5px;width:2.5px;height:4px;background:rgba(255,255,255,.95);border-radius:0 1px 1px 0}
 #top-chrome .battery:after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:55%;background:rgba(255,255,255,.96);border-radius:1px}
