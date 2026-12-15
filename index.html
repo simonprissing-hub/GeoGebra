@@ -60,6 +60,35 @@ body.exam #top-chrome-inner{display:flex}
 body.exam #normal-menu{display:none}
 body.exam #exam-menu{display:block}
 body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-green);border-radius:10px;pointer-events:none;z-index:30}
+/* Prüfungsende: Bestätigungs- und Abschlussdialog */
+.exam-dialog-layer{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.32)}
+.exam-dialog-layer.visible{display:flex}
+.exam-dialog{width:min(600px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:30px;color:#222;box-shadow:0 12px 40px rgba(0,0,0,.15)}
+.exam-dialog-header{height:98px;padding:24px 30px 18px;background:var(--exam-green);color:#fff;border-radius:30px 30px 0 0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.exam-dialog-brand{font-size:15px;line-height:19px;color:rgba(255,255,255,.78);font-weight:400}
+.exam-dialog-title{font-size:24px;line-height:29px;font-weight:400}
+.exam-dialog-body{padding:24px 30px 28px}
+.exam-dialog-message{font-size:21px;line-height:1.35;font-weight:400;margin:0 0 20px}
+.exam-dialog-description{font-size:16px;line-height:1.45;color:#555;margin:0}
+.exam-dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:27px}
+.exam-dialog-button{border:0;border-radius:26px;min-height:50px;padding:0 22px;font:inherit;font-size:16px;cursor:pointer}
+.exam-dialog-button.secondary{background:#f0f0f2;color:#333}
+.exam-dialog-button.primary{background:#5546ad;color:#fff}
+.exam-details{display:grid;grid-template-columns:1fr;row-gap:19px;margin-top:1px}
+.exam-detail{display:flex;flex-direction:column;gap:1px}
+.exam-detail-label{font-size:15px;line-height:19px;color:#777}
+.exam-detail-value{font-size:20px;line-height:24px;color:#29292d;font-variant-numeric:tabular-nums}
+.exam-summary-actions{margin-top:30px}
+@media(max-width:600px){
+  .exam-dialog-layer{padding:16px}
+  .exam-dialog{width:100%;border-radius:24px}
+  .exam-dialog-header{height:88px;padding:19px 22px;border-radius:24px 24px 0 0}
+  .exam-dialog-title{font-size:22px}
+  .exam-dialog-body{padding:21px 22px 23px}
+  .exam-dialog-message{font-size:19px}
+  .exam-detail-value{font-size:18px}
+  .exam-dialog-button{min-height:46px;padding:0 18px}
+}
 </style>
 </head>
 <body>
@@ -110,6 +139,54 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
     <li class="i" data-action="end-exam"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z"/></svg>Prüfung beenden</li>
   </ul>
 </aside>
+<div class="exam-dialog-layer" id="end-confirm-layer" aria-hidden="true">
+  <section class="exam-dialog" role="dialog" aria-modal="true" aria-labelledby="end-confirm-title">
+    <header class="exam-dialog-header">
+      <div class="exam-dialog-brand">GeoGebra Rechner Suite</div>
+      <h2 class="exam-dialog-title" id="end-confirm-title">Prüfung beenden?</h2>
+    </header>
+    <div class="exam-dialog-body">
+      <p class="exam-dialog-message">Möchtest du den Prüfungsmodus wirklich beenden?</p>
+      <p class="exam-dialog-description">Die aktuelle Prüfungszeit wird gespeichert und anschließend zusammengefasst.</p>
+      <div class="exam-dialog-actions">
+        <button class="exam-dialog-button secondary" id="cancel-end-exam" type="button">Abbrechen</button>
+        <button class="exam-dialog-button primary" id="confirm-end-exam" type="button">Prüfung beenden</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="exam-dialog-layer" id="exam-summary-layer" aria-hidden="true">
+  <section class="exam-dialog" role="dialog" aria-modal="true" aria-labelledby="exam-summary-title">
+    <header class="exam-dialog-header">
+      <div class="exam-dialog-brand">GeoGebra Rechner Suite</div>
+      <h2 class="exam-dialog-title" id="exam-summary-title">Prüfungsmodus: OK</h2>
+    </header>
+    <div class="exam-dialog-body">
+      <p class="exam-dialog-message">Zeige diesen Bildschirm deiner Lehrkraft</p>
+      <div class="exam-details">
+        <div class="exam-detail">
+          <span class="exam-detail-label">Dauer</span>
+          <span class="exam-detail-value" id="summary-duration">00:00</span>
+        </div>
+        <div class="exam-detail">
+          <span class="exam-detail-label">Datum der Prüfung</span>
+          <span class="exam-detail-value" id="summary-date">–</span>
+        </div>
+        <div class="exam-detail">
+          <span class="exam-detail-label">Beginn der Prüfung</span>
+          <span class="exam-detail-value" id="summary-start">–</span>
+        </div>
+        <div class="exam-detail">
+          <span class="exam-detail-label">Ende der Prüfung</span>
+          <span class="exam-detail-value" id="summary-end">–</span>
+        </div>
+      </div>
+      <div class="exam-dialog-actions exam-summary-actions">
+        <button class="exam-dialog-button primary" id="finish-exam-summary" type="button">Beenden</button>
+      </div>
+    </div>
+  </section>
+</div>
 <script>
 (function(){
 var cv=document.getElementById('g'),ctx=cv.getContext('2d');
@@ -192,28 +269,71 @@ if(window.ResizeObserver){
 }
 size();
 var b=document.body,root=document.documentElement;
-var examStartedAt=0,examTimer=null;
+var examStartedAt=null,examTimer=null;
+var confirmLayer=document.getElementById('end-confirm-layer');
+var summaryLayer=document.getElementById('exam-summary-layer');
+function formatDuration(totalSeconds){
+  var minutes=Math.floor(totalSeconds/60);
+  var seconds=totalSeconds%60;
+  return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+}
+function formatGermanDate(date){
+  var day=date.getDate();
+  var month=new Intl.DateTimeFormat('de-DE',{month:'long'}).format(date);
+  return day+' '+month+' '+date.getFullYear();
+}
+function formatGermanTime(date){
+  return new Intl.DateTimeFormat('de-DE',{
+    hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+  }).format(date);
+}
 function updateExamClock(){
   if(!examStartedAt)return;
-  var elapsed=Math.floor((Date.now()-examStartedAt)/1000);
-  var minutes=String(Math.floor(elapsed/60)).padStart(2,'0');
-  var seconds=String(elapsed%60).padStart(2,'0');
-  document.getElementById('exam-clock').textContent=minutes+':'+seconds;
+  var elapsed=Math.floor((Date.now()-examStartedAt.getTime())/1000);
+  document.getElementById('exam-clock').textContent=formatDuration(elapsed);
+}
+function showDialog(layer){
+  layer.classList.add('visible');
+  layer.setAttribute('aria-hidden','false');
+}
+function hideDialog(layer){
+  layer.classList.remove('visible');
+  layer.setAttribute('aria-hidden','true');
 }
 function startExam(){
-  examStartedAt=Date.now();
+  examStartedAt=new Date();
   root.classList.add('exam');
   b.classList.add('exam');
   b.classList.remove('menu');
+  hideDialog(confirmLayer);
+  hideDialog(summaryLayer);
   updateExamClock();
   if(examTimer)clearInterval(examTimer);
   examTimer=setInterval(updateExamClock,1000);
 }
 function endExam(){
+  if(!examStartedAt)return;
+  b.classList.remove('menu');
+  showDialog(confirmLayer);
+}
+function confirmEndExam(){
+  if(!examStartedAt)return;
+  var endedAt=new Date();
+  var durationSeconds=Math.max(0,Math.floor((endedAt.getTime()-examStartedAt.getTime())/1000));
+  if(examTimer){clearInterval(examTimer);examTimer=null;}
+  document.getElementById('exam-clock').textContent='00:00';
+  document.getElementById('summary-duration').textContent=formatDuration(durationSeconds);
+  document.getElementById('summary-date').textContent=formatGermanDate(examStartedAt);
+  document.getElementById('summary-start').textContent=formatGermanTime(examStartedAt);
+  document.getElementById('summary-end').textContent=formatGermanTime(endedAt);
+  hideDialog(confirmLayer);
+  showDialog(summaryLayer);
+}
+function finishExamSummary(){
+  hideDialog(summaryLayer);
   b.classList.remove('exam','menu');
   root.classList.remove('exam');
-  examStartedAt=0;
-  if(examTimer){clearInterval(examTimer);examTimer=null;}
+  examStartedAt=null;
   document.getElementById('exam-clock').textContent='00:00';
 }
 document.getElementById('burger').onclick=function(){b.classList.add('menu')};
@@ -234,6 +354,22 @@ Array.prototype.forEach.call(document.querySelectorAll('#drawer li.i'),function(
     }
     if(action){b.classList.remove('menu');}
   });
+});
+document.getElementById('cancel-end-exam').addEventListener('click',function(){
+  hideDialog(confirmLayer);
+});
+document.getElementById('confirm-end-exam').addEventListener('click',confirmEndExam);
+document.getElementById('finish-exam-summary').addEventListener('click',finishExamSummary);
+[confirmLayer,summaryLayer].forEach(function(layer){
+  layer.addEventListener('click',function(event){
+    if(event.target!==layer)return;
+    if(layer===confirmLayer)hideDialog(confirmLayer);
+  });
+});
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape'&&confirmLayer.classList.contains('visible')){
+    hideDialog(confirmLayer);
+  }
 });
 })();
 </script>
