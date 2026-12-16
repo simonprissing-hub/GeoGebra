@@ -299,16 +299,21 @@ function grantAccess(){
 // Wird von der nativen SwiftUI-Codeeingabe aufgerufen. So bleibt der Code
 // zentral an dieser Stelle definiert und die Web- und Native-Version nutzen
 // dieselbe Prüfung.
+function normalizeAccessCode(value){
+  return String(value == null ? "" : value)
+    .normalize("NFKC")
+    .replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+}
 window.verifyAccessCodeFromNative=function(candidate){
-  if(String(candidate)===ACCESS_CODE){
+  if(normalizeAccessCode(candidate)===normalizeAccessCode(ACCESS_CODE)){
     grantAccess();
-    return true;
+    return "accepted";
   }
-  return false;
+  return "rejected";
 };
 accessForm.addEventListener("submit",function(event){
   event.preventDefault();
-  if(window.verifyAccessCodeFromNative(accessInput.value)){
+  if(window.verifyAccessCodeFromNative(accessInput.value)==="accepted"){
     return;
   }
   accessError.textContent="Der Zugangscode ist nicht korrekt. Bitte versuche es erneut.";
