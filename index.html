@@ -106,9 +106,39 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
   .exam-summary-dialog .exam-dialog-body{padding:22px 24px 24px}
   .exam-summary-dialog .exam-dialog-button{min-height:40px;padding:0 18px;font-size:14px}
 }
+
+/* Gemeinsame Code-Abfrage vor dem Öffnen der Rechneroberfläche. */
+#access-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;color:var(--ink);font-family:inherit}
+#access-gate[hidden]{display:none!important}
+.access-card{width:min(390px,100%);padding:34px 30px 30px;background:#fff;border:1px solid #e8e8eb;border-radius:20px;box-shadow:0 10px 34px rgba(0,0,0,.09);text-align:center}
+.access-mark{width:48px;height:48px;margin:0 auto 17px;color:#aaa6cf}
+.access-title{font-size:23px;line-height:1.25;font-weight:500;color:#3b3b40;margin:0 0 9px}
+.access-description{font-size:15px;line-height:1.45;color:#77777d;margin:0 0 23px}
+#access-code{display:block;width:100%;height:50px;border:1px solid #d8d8dd;border-radius:9px;background:#fff;color:#29292d;text-align:center;font:500 21px Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:5px;outline:none;padding:0 14px}
+#access-code:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(101,87,210,.12)}
+#access-code[aria-invalid="true"]{border-color:#c94c4c}
+#access-submit{display:block;width:100%;height:48px;margin-top:14px;border:0;border-radius:9px;background:var(--purple);color:#fff;font:500 16px Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+#access-submit:active{filter:brightness(.94)}
+#access-error{min-height:19px;margin:11px 0 0;color:#bd3e3e;font-size:13px;line-height:19px}
+@media(max-width:600px){.access-card{padding:29px 23px 25px;border-radius:17px}.access-title{font-size:21px}}
+
 </style>
 </head>
 <body>
+<div id="access-gate" role="dialog" aria-modal="true" aria-labelledby="access-title">
+  <form class="access-card" id="access-form" autocomplete="off">
+    <svg class="access-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <polygon points="12,3.8 19.8,9.5 16.8,19.1 7.2,19.1 4.2,9.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <g fill="currentColor"><circle cx="12" cy="3.8" r="1.8"/><circle cx="19.8" cy="9.5" r="1.8"/><circle cx="16.8" cy="19.1" r="1.8"/><circle cx="7.2" cy="19.1" r="1.8"/><circle cx="4.2" cy="9.5" r="1.8"/></g>
+    </svg>
+    <h1 class="access-title" id="access-title">GeoGebra Rechner Suite</h1>
+    <p class="access-description">Bitte gib den Zugangscode ein, um fortzufahren.</p>
+    <input id="access-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Zugangscode" aria-label="Zugangscode" aria-describedby="access-error" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button id="access-submit" type="submit">Weiter</button>
+    <p id="access-error" role="alert" aria-live="polite"></p>
+  </form>
+</div>
+
 <header id="top-chrome" aria-label="Statusbereich">
   <div id="top-chrome-inner">
     <span>Rechner Suite</span>
@@ -205,7 +235,31 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
   </section>
 </div>
 <script>
+// Zugangscode: Diese eine Zeile kannst du bei Bedarf ändern.
+const ACCESS_CODE = "12345";
+
 (function(){
+var accessGate=document.getElementById("access-gate");
+var accessForm=document.getElementById("access-form");
+var accessInput=document.getElementById("access-code");
+var accessError=document.getElementById("access-error");
+accessForm.addEventListener("submit",function(event){
+  event.preventDefault();
+  if(accessInput.value===ACCESS_CODE){
+    accessGate.hidden=true;
+    accessGate.setAttribute("aria-hidden","true");
+    accessInput.value="";
+    return;
+  }
+  accessError.textContent="Der Zugangscode ist nicht korrekt. Bitte versuche es erneut.";
+  accessInput.value="";
+  accessInput.setAttribute("aria-invalid","true");
+  accessInput.focus();
+});
+accessInput.addEventListener("input",function(){
+  accessInput.removeAttribute("aria-invalid");
+  accessError.textContent="";
+});
 var cv=document.getElementById('g'),ctx=cv.getContext('2d');
 var S=50,ox=0,oy=0,W=0,H=0,dpr=1,ready=false;
 function fmt(v){return String(parseFloat(v.toFixed(10))).replace('-','\u2212').replace('.',',')}
