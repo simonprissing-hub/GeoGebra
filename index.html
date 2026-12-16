@@ -246,25 +246,25 @@ var accessGate=document.getElementById("access-gate");
 var accessForm=document.getElementById("access-form");
 var accessInput=document.getElementById("access-code");
 var accessError=document.getElementById("access-error");
-// Bei einer echten Berührung den Fokus unmittelbar setzen. Das hilft WKWebView,
-// die iPad-Bildschirmtastatur als Reaktion auf die Nutzeraktion zu öffnen.
-function focusAccessCode(){
-  try { accessInput.focus({preventScroll:true}); }
-  catch(error) { accessInput.focus(); }
+function grantAccess(){
+  accessInput.blur();
+  accessGate.hidden=true;
+  accessGate.setAttribute("aria-hidden","true");
+  accessInput.value="";
 }
-accessInput.addEventListener("pointerdown",function(){
-  focusAccessCode();
-});
-accessInput.addEventListener("touchend",function(){
-  focusAccessCode();
-},{passive:true});
+// Wird von der nativen SwiftUI-Codeeingabe aufgerufen. So bleibt der Code
+// zentral an dieser Stelle definiert und die Web- und Native-Version nutzen
+// dieselbe Prüfung.
+window.verifyAccessCodeFromNative=function(candidate){
+  if(String(candidate)===ACCESS_CODE){
+    grantAccess();
+    return true;
+  }
+  return false;
+};
 accessForm.addEventListener("submit",function(event){
   event.preventDefault();
-  if(accessInput.value===ACCESS_CODE){
-    accessInput.blur();
-    accessGate.hidden=true;
-    accessGate.setAttribute("aria-hidden","true");
-    accessInput.value="";
+  if(window.verifyAccessCodeFromNative(accessInput.value)){
     return;
   }
   accessError.textContent="Der Zugangscode ist nicht korrekt. Bitte versuche es erneut.";
