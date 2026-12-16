@@ -92,6 +92,53 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
 .exam-summary-dialog .exam-detail-value{font-size:16px;line-height:20px}
 .exam-summary-dialog .exam-summary-actions{margin-top:20px}
 .exam-summary-dialog .exam-dialog-button{min-height:40px;padding:0 18px;font-size:14px;border-radius:22px}
+
+/* Bestätigungsfenster zum Prüfungsende: gleiche Breite und Typografie wie
+   die Zusammenfassung, aber flacher und ohne farbigen Kopfbereich. */
+.exam-confirm-dialog{
+  width:min(480px,calc(100vw - 48px));
+  min-height:124px;
+  max-height:calc(100vh - 40px);
+  border-radius:24px;
+  overflow:hidden;
+}
+.exam-confirm-content{
+  min-height:124px;
+  padding:20px 24px 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:18px;
+}
+.exam-confirm-message{
+  margin:0;
+  color:#29292d;
+  font-size:17px;
+  line-height:22px;
+  font-weight:400;
+}
+.exam-confirm-actions{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:14px;
+}
+.exam-confirm-actions .exam-dialog-button{
+  min-height:40px;
+  padding:0 18px;
+  font-size:14px;
+  border-radius:22px;
+}
+.exam-confirm-actions .exam-dialog-button.secondary{
+  padding-left:8px;
+  padding-right:8px;
+  background:transparent;
+  color:#29292d;
+}
+.exam-confirm-actions .exam-dialog-button.primary{
+  background:#3520b8;
+  color:#fff;
+}
 @media(max-width:600px){
   .exam-dialog-layer{padding:16px}
   .exam-dialog{width:100%;border-radius:24px}
@@ -105,6 +152,8 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
   .exam-summary-dialog .exam-dialog-header{height:78px;padding:18px 24px 14px;border-radius:24px 24px 0 0}
   .exam-summary-dialog .exam-dialog-body{padding:22px 24px 24px}
   .exam-summary-dialog .exam-dialog-button{min-height:40px;padding:0 18px;font-size:14px}
+  .exam-confirm-dialog{width:min(480px,calc(100vw - 32px));min-height:124px;border-radius:24px}
+  .exam-confirm-content{min-height:124px;padding:20px 24px 24px;gap:18px}
 }
 
 /* Gemeinsame Code-Abfrage vor dem Öffnen der Rechneroberfläche. */
@@ -171,7 +220,7 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
   <h2>GeoGebra Rechner Suite</h2>
   <ul id="normal-menu">
     <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>Alles löschen</li>
-    <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Öffnen</li>
+    <li class="i" data-action="open"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Öffnen</li>
     <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/></svg>Teilen</li>
     <li class="i"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>Bild exportieren</li>
     <li class="i" data-action="start-exam"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z"/></svg>Prüfungsmodus</li>
@@ -190,17 +239,12 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
   </ul>
 </aside>
 <div class="exam-dialog-layer" id="end-confirm-layer" aria-hidden="true">
-  <section class="exam-dialog" role="dialog" aria-modal="true" aria-labelledby="end-confirm-title">
-    <header class="exam-dialog-header">
-      <div class="exam-dialog-brand">GeoGebra Rechner Suite</div>
-      <h2 class="exam-dialog-title" id="end-confirm-title">Prüfung beenden?</h2>
-    </header>
-    <div class="exam-dialog-body">
-      <p class="exam-dialog-message">Möchtest du den Prüfungsmodus wirklich beenden?</p>
-      <p class="exam-dialog-description">Die aktuelle Prüfungszeit wird gespeichert und anschließend zusammengefasst.</p>
-      <div class="exam-dialog-actions">
+  <section class="exam-dialog exam-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="end-confirm-title">
+    <div class="exam-confirm-content">
+      <p class="exam-confirm-message" id="end-confirm-title">Willst du den Prüfungsmodus wirklich beenden?</p>
+      <div class="exam-confirm-actions">
         <button class="exam-dialog-button secondary" id="cancel-end-exam" type="button">Abbrechen</button>
-        <button class="exam-dialog-button primary" id="confirm-end-exam" type="button">Prüfung beenden</button>
+        <button class="exam-dialog-button primary" id="confirm-end-exam" type="button">Beenden</button>
       </div>
     </div>
   </section>
@@ -239,7 +283,7 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
 </div>
 <script>
 // Zugangscode: Diese eine Zeile kannst du bei Bedarf ändern.
-const ACCESS_CODE = "676767";
+const ACCESS_CODE = "12345";
 
 (function(){
 var accessGate=document.getElementById("access-gate");
@@ -270,7 +314,6 @@ accessForm.addEventListener("submit",function(event){
   accessError.textContent="Der Zugangscode ist nicht korrekt. Bitte versuche es erneut.";
   accessInput.value="";
   accessInput.setAttribute("aria-invalid","true");
-  accessInput.focus();
 });
 accessInput.addEventListener("input",function(){
   accessInput.removeAttribute("aria-invalid");
