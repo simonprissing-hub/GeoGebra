@@ -114,7 +114,10 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
 .access-mark{width:48px;height:48px;margin:0 auto 17px;color:#aaa6cf}
 .access-title{font-size:23px;line-height:1.25;font-weight:500;color:#3b3b40;margin:0 0 9px}
 .access-description{font-size:15px;line-height:1.45;color:#77777d;margin:0 0 23px}
-#access-code{display:block;width:100%;height:50px;border:1px solid #d8d8dd;border-radius:9px;background:#fff;color:#29292d;text-align:center;font:500 21px Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:5px;outline:none;padding:0 14px}
+/* Eingabefeld ausdrücklich für Touch-Eingabe in iOS/WKWebView freigeben.
+   Die restliche App bleibt weiterhin nicht markierbar. */
+#access-gate, #access-gate *{-webkit-user-select:text;user-select:text}
+#access-code{display:block;width:100%;height:50px;border:1px solid #d8d8dd;border-radius:9px;background:#fff;color:#29292d;text-align:center;font:500 21px Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:5px;outline:none;padding:0 14px;-webkit-appearance:none;appearance:none;-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default;touch-action:manipulation;cursor:text}
 #access-code:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(101,87,210,.12)}
 #access-code[aria-invalid="true"]{border-color:#c94c4c}
 #access-submit{display:block;width:100%;height:48px;margin-top:14px;border:0;border-radius:9px;background:var(--purple);color:#fff;font:500 16px Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
@@ -133,7 +136,7 @@ body.exam:after{content:"";position:fixed;inset:0;border:2px solid var(--exam-gr
     </svg>
     <h1 class="access-title" id="access-title">GeoGebra Rechner Suite</h1>
     <p class="access-description">Bitte gib den Zugangscode ein, um fortzufahren.</p>
-    <input id="access-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Zugangscode" aria-label="Zugangscode" aria-describedby="access-error" autocomplete="off" autocorrect="off" spellcheck="false">
+    <input id="access-code" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="12" placeholder="Zugangscode" aria-label="Zugangscode" aria-describedby="access-error" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button id="access-submit" type="submit">Weiter</button>
     <p id="access-error" role="alert" aria-live="polite"></p>
   </form>
@@ -243,9 +246,22 @@ var accessGate=document.getElementById("access-gate");
 var accessForm=document.getElementById("access-form");
 var accessInput=document.getElementById("access-code");
 var accessError=document.getElementById("access-error");
+// Bei einer echten Berührung den Fokus unmittelbar setzen. Das hilft WKWebView,
+// die iPad-Bildschirmtastatur als Reaktion auf die Nutzeraktion zu öffnen.
+function focusAccessCode(){
+  try { accessInput.focus({preventScroll:true}); }
+  catch(error) { accessInput.focus(); }
+}
+accessInput.addEventListener("pointerdown",function(){
+  focusAccessCode();
+});
+accessInput.addEventListener("touchend",function(){
+  focusAccessCode();
+},{passive:true});
 accessForm.addEventListener("submit",function(event){
   event.preventDefault();
   if(accessInput.value===ACCESS_CODE){
+    accessInput.blur();
     accessGate.hidden=true;
     accessGate.setAttribute("aria-hidden","true");
     accessInput.value="";
